@@ -15,18 +15,15 @@ qt_add_executable(server
 qt_add_qml_module(server
     URI test
     SOURCES
-        src/ChangePageRoutes.cpp
-        includes/ChangePageRoutes.hpp
-        src/MediaControl.cpp
-        includes/MediaControl.hpp
-        src/SoundControl.cpp
-        includes/SoundControl.hpp
-        src/ChooseTrack.cpp
-        includes/ChooseTrack.hpp
-        src/MediaQueue.cpp
-        includes/MediaQueue.hpp
-        src/deviceManagement.cpp
-        includes/deviceManagement.hpp
+        src/routes/ChangePageRoutes.cpp
+        src/routes/MediaControl.cpp
+        src/routes/SoundControl.cpp
+        src/routes/ChooseTrack.cpp
+        src/routes/MediaQueue.cpp
+        src/routes/DeviceManagement.cpp
+        src/WebServer.cpp
+        includes/WebServer.hpp
+
 )
 
 target_include_directories(server PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/includes)

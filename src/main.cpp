@@ -2,50 +2,52 @@
 #include <QHttpServer>
 #include <QTcpServer>
 #include <QDebug>
-#include "ChangePageRoutes.hpp"
-#include "ChooseTrack.hpp"
-#include "MediaControl.hpp"
-#include "MediaQueue.hpp"
-#include "SoundControl.hpp"
-#include "deviceManagement.hpp"
+#include "WebServer.hpp"
 
 int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
     QHttpServer server;
+    WebServer webServer;
 
-    server.route("/addDevice/<arg>", [](qint32 deviceToken) { return addDevice(deviceToken); });
-    server.route("/removeDevice/<arg>", [](qint32 deviceToken) { return removeDevice(deviceToken); });
+    app.setOrganizationName("LACPlayer");
+    app.setApplicationName("API");
 
-    server.route("/goHome", []() { return goHome(); });
-    server.route("/goSettings", []() { return goSettings(); });
-    server.route("/goBack", []() { return goBack(); });
-    server.route("/goValidate", []() { return goValidate(); });
+    webServer.loadHashesFromFile();
 
-    server.route("/moveArrowLeft", []() { return moveArrowLeft(); });
-    server.route("/moveArrowRight", []() { return moveArrowRight(); });
-    server.route("/moveArrowUp", []() { return moveArrowUp(); });
-    server.route("/moveArrowDown", []() { return moveArrowDown(); });
-    server.route("/playMedia", []() { return playMedia(); });
-    server.route("/pauseMedia", []() { return pauseMedia(); });
-    server.route("/stopMedia", []() { return stopMedia(); });
-    server.route("/goBackwardsMedia", []() { return goBackwardsMedia(); });
-    server.route("/goForwardsMedia", []() { return goForwardsMedia(); });
+    server.route("/goHome", [&](const QHttpServerRequest &request) { return webServer.goHome(request); });
+    server.route("/goSettings", [&](const QHttpServerRequest &request) { return webServer.goSettings(request); });
+    server.route("/goBack", [&](const QHttpServerRequest &request) { return webServer.goBack(request); });
+    server.route("/goValidate", [&](const QHttpServerRequest &request) { return webServer.goValidate(request); });
 
-    server.route("/muteSound", []() { return muteSound(); });
-    server.route("/unmuteSound", []() { return unmuteSound(); });
-    server.route("/increaseVolume", []() { return increaseVolume(); });
-    server.route("/decreaseVolume", []() { return decreaseVolume(); });
+    server.route("/moveArrowLeft", [&](const QHttpServerRequest &request) { return webServer.moveArrowLeft(request); });
+    server.route("/moveArrowRight", [&](const QHttpServerRequest &request) { return webServer.moveArrowRight(request); });
+    server.route("/moveArrowUp", [&](const QHttpServerRequest &request) { return webServer.moveArrowUp(request); });
+    server.route("/moveArrowDown", [&](const QHttpServerRequest &request) { return webServer.moveArrowDown(request); });
+    server.route("/playMedia", [&](const QHttpServerRequest &request) { return webServer.playMedia(request); });
+    server.route("/pauseMedia", [&](const QHttpServerRequest &request) { return webServer.pauseMedia(request); });
+    server.route("/stopMedia", [&](const QHttpServerRequest &request) { return webServer.stopMedia(request); });
+    server.route("/goBackwardsMedia", [&](const QHttpServerRequest &request) { return webServer.goBackwardsMedia(request); });
+    server.route("/goForwardsMedia", [&](const QHttpServerRequest &request) { return webServer.goForwardsMedia(request); });
 
-    server.route("/chooseSubtitleTrack/<arg>", [](qint32 trackIndex) { return chooseSubtitleTrack(trackIndex); });
-    server.route("/chooseAudioTrack/<arg>", [](qint32 trackIndex) { return chooseAudioTrack(trackIndex); });
+    server.route("/muteSound", [&](const QHttpServerRequest &request) { return webServer.muteSound(request); });
+    server.route("/unmuteSound", [&](const QHttpServerRequest &request) { return webServer.unmuteSound(request); });
+    server.route("/increaseVolume", [&](const QHttpServerRequest &request) { return webServer.increaseVolume(request); });
+    server.route("/decreaseVolume", [&](const QHttpServerRequest &request) { return webServer.decreaseVolume(request); });
 
-    server.route("/addMediaToQueue", []() { return addMediaToQueue(); });
-    server.route("/removeMediaFromQueue", []() { return removeMediaFromQueue(); });
+    server.route("/chooseSubtitleTrack/<arg>", [&](qint32 trackIndex, const QHttpServerRequest &request) { return webServer.chooseSubtitleTrack(trackIndex, request); });
+    server.route("/chooseAudioTrack/<arg>", [&](qint32 trackIndex, const QHttpServerRequest &request) { return webServer.chooseAudioTrack(trackIndex, request); });
+
+    server.route("/addMediaToQueue", [&](const QHttpServerRequest &request) { return webServer.addMediaToQueue(request); });
+    server.route("/removeMediaFromQueue", [&](const QHttpServerRequest &request) { return webServer.removeMediaFromQueue(request); });
+
+    server.route("/generateInvitationToken", [&]() { return webServer.generateInvitationToken(); });
+    server.route("/addDevice", [&](const QHttpServerRequest &request) { return webServer.addDevice(request); });
+    server.route("/removeDevice", [&](const QHttpServerRequest &request) { return webServer.removeDevice(request); });
 
     QTcpServer tcp;
     tcp.listen(QHostAddress::Any, 8080);
     server.bind(&tcp);
 
-    qDebug() << "Server started, go to http://localhost:8080";
+    qDebug() << "Server started, go to http://localhost:8080\n";
     return app.exec();
 }
