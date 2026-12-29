@@ -15,7 +15,7 @@ QString WebServer::hash(const QString &token)
     return QString(hashBytes.toHex());
 }
 
-bool WebServer::isTokenValid(const QHttpServerRequest &request)
+bool WebServer::isTokenValid(const QHttpServerRequest &request) const
 {
     QString token = "";
     bool isTokenValid = getTokenFromRequest(request, token);

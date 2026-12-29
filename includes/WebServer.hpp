@@ -42,12 +42,13 @@ public:
 
     void loadHashesFromFile();
 
+    bool isTokenValid(const QHttpServerRequest &request) const;
+
 private:
     static constexpr const char* CONFIG_FILENAME = "tokens";
     QSet<QString> invitationTokens;
     QSet<QString> authTokens;
     static QString hash(const QString &token);
-    bool isTokenValid(const QHttpServerRequest &request);
     static bool getTokenFromRequest(const QHttpServerRequest &request, QString &string);
 };
 
